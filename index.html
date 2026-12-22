@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="cs"><head><meta charset="utf-8">
+<title>Kartičky z dějin umění</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="apple-touch-icon.png"><meta name="robots" content="noindex">
+<meta name="claude:search" content="Studijní aplikace v češtině k dějinám umění a architektury 19. a 20. století. Má otáčecí kartičky s obrázkem a popisem, listovací brožurku a kvíz se třemi možnostmi, díla jdou označit hvězdičkou a procházet zvlášť. Tmavý mobilní vzhled se světle modrou a starorůžovou. Podobné jako flashcards, Quizlet nebo Anki.">
+<meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#11151b">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
+<style>
+:root,:root[data-theme]{color-scheme:dark;--bg:#11151b;--pan:#1c222b;--pan2:#29313d;--line:#39434f;--ink:#edf2f7;--mut:#a9b4c1;--blue:#a4d3f3;--bink:#0e2130;--rose:#d9a0ab;--rink:#2b1318}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Figtree,system-ui,sans-serif}
+.app{height:100%;max-width:600px;margin:auto;display:flex;flex-direction:column}
+button,select,input{font:inherit;min-height:46px;border-radius:16px;color:inherit}
+button{cursor:pointer;border:0;padding:8px 18px;background:var(--pan2);font-weight:600;-webkit-tap-highlight-color:transparent;transition:background .15s,color .15s}
+button:hover{background:#35404e}button:disabled{opacity:.4;cursor:default}
+.hot{background:var(--blue);color:var(--bink)}.hot:hover{background:#c3e3f9}
+.rose{background:var(--rose);color:var(--rink)}.rose:hover{background:#e8bcc4}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;display:block}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style></head><body><div class="app">
+
+<style>
+header{padding:14px 16px 10px;display:flex;gap:10px;align-items:center}
+h1{font-size:22px;font-weight:800;line-height:1.05;margin:0 auto 0 0}
+.seg{display:flex;background:var(--pan);border-radius:18px;padding:4px}
+.seg button{min-height:44px;border-radius:14px;background:none;padding:4px 14px;color:var(--mut);display:flex;gap:6px;align-items:center}
+.seg svg{width:18px;height:18px}.seg button[aria-pressed=true]{background:var(--pan2);color:var(--ink)}
+#fav[aria-pressed=true]{background:var(--rose);color:var(--rink)}#fav[aria-pressed=true] svg{fill:currentColor}
+.ico{width:52px;height:52px;padding:0;display:grid;place-items:center;flex:none;border-radius:18px;background:var(--pan);position:relative}
+#f-open.on{color:var(--blue)}#f-n{position:absolute;top:2px;right:7px;font-size:13px}
+main{flex:1;display:flex;flex-direction:column;padding:4px 16px 12px;overflow-y:auto}
+section{flex:1 0 auto;display:flex;flex-direction:column;gap:12px}
+.st{color:var(--mut);margin:0;font-size:15px;font-variant-numeric:tabular-nums;display:flex;justify-content:space-between;gap:12px}
+.pb{height:6px;border-radius:6px;background:var(--pan2);overflow:hidden;flex:none}.pb i{display:block;height:100%;width:0;border-radius:6px;background:var(--blue);transition:width .3s}
+.bar{display:flex;gap:10px;align-items:center}.bar>button:not(.ico){flex:1}
+.more{position:absolute;left:12px;bottom:12px;z-index:3;background:#11151bd9;border-radius:14px;padding:4px 14px;min-height:44px;font-size:15px}
+.hv{position:absolute;top:12px;right:12px;z-index:3;width:48px;height:48px;padding:0;display:grid;place-items:center;border-radius:16px;background:#11151bd9;color:#fff}
+.hv[aria-pressed=true]{color:var(--rose)}.hv[aria-pressed=true] svg{fill:currentColor}
+.box{flex:1;position:relative;border-radius:26px;background:var(--pan);overflow:hidden}
+.box>img,.face>img{position:absolute;inset:0;margin:auto;max-width:calc(100% - 24px);max-height:calc(100% - 24px);border-radius:16px}
+#none{margin:auto;max-width:320px;text-align:center;display:block;font-size:17px}
+</style>
+<header><h1>Dějiny umění</h1><div class="seg" role="group" aria-label="Výběr děl"><button id="all">Vše</button><button id="fav" aria-label="Jen díla s hvězdičkou"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.9l-5.4 3 1.1-6.1L3.2 9.6l6.1-.8z"/></svg><span id="fav-n">0</span></button></div>
+<button class="ico" id="f-open" aria-label="Filtr a hledání"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M7 12h10M10 17h4"/></svg><span id="f-n"></span></button></header>
+<main>
+
+<style>
+.flip{flex:1;min-height:270px;position:relative;perspective:1500px}
+.in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .4s;cursor:pointer;touch-action:pan-y;user-select:none;border-radius:26px}
+.in.z{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:26px;background:var(--pan);overflow:hidden}
+.back{transform:rotateY(180deg);padding:72px 24px 24px;overflow:auto;display:flex}
+dl{margin:auto 0;width:100%}dt{color:var(--blue);font-size:15px;margin-top:20px}dd{margin:0;font-size:20px;font-weight:600;min-height:1.45em;line-height:1.3}
+dd.big{font-size:clamp(25px,6.5vw,32px);font-weight:800;line-height:1.12}
+.chip{min-height:44px;font-size:15px;background:var(--pan);color:var(--mut)}.chip[aria-pressed=true]{background:var(--blue);color:var(--bink)}
+</style>
+<section id="v-k"><div class="st" id="k-st"></div><div class="pb"><i id="k-bar"></i></div>
+<div class="flip"><div class="in" id="in" role="button" tabindex="0" aria-label="Otočit kartičku"><div class="face" id="front"></div><div class="face back" id="back"></div></div><div id="k-hv"></div><button class="more" id="k-more"></button></div>
+<div class="bar"><button class="ico" id="k-p" aria-label="Předchozí"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><button id="k-no" class="rose">Ještě ne</button><button id="k-yes" class="hot">Umím</button><button class="ico" id="k-n" aria-label="Další"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div>
+<div class="bar"><button class="chip" id="k-mix">Zamíchat</button><button class="chip" id="k-only">Jen co neumím</button></div></section>
+
+<style>
+#v-b{min-height:430px;flex:1 1 0}.book{flex:1 1 0;min-height:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;scrollbar-width:none;border-radius:26px}
+.pg{flex:0 0 100%;height:100%;scroll-snap-align:center;background:var(--pan);border-radius:26px;display:grid;grid-template-rows:minmax(0,1.25fr) minmax(0,1fr);overflow:hidden}
+.pic{position:relative;background:var(--pan2);border-radius:26px}.pic img{position:absolute;inset:0;margin:auto;max-width:calc(100% - 24px);max-height:calc(100% - 24px);border-radius:16px;cursor:zoom-in}
+.txt{padding:18px 20px;overflow:auto;display:flex;flex-direction:column;gap:8px}
+.txt h2{font-size:24px;line-height:1.12;margin:0;font-weight:800}
+.txt p{margin:0}.who{font-size:17px;font-weight:600;color:var(--blue)}.warn{background:#3a262c;color:#f0ced5;border-radius:14px;padding:10px 14px;font-size:15px}.src{color:var(--mut);font-size:14px;margin-top:auto!important}
+.txt button{align-self:start;font-size:15px;flex:none}
+input[type=range]{flex:1;accent-color:var(--blue);padding:0}
+</style>
+<section id="v-b" hidden><div class="book" id="book" tabindex="0" aria-label="Brožurka"></div>
+<div class="bar"><button class="ico" id="b-p" aria-label="Předchozí"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><input type="range" id="b-r" min="1" value="1" aria-label="Strana"><span id="b-st" class="st"></span><button class="ico" id="b-n" aria-label="Další"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button></div></section>
+
+<style>
+.q{flex:1;min-height:210px;position:relative;display:flex}.q img{cursor:zoom-in}
+.ops{display:grid;gap:8px}
+.ops button{background:var(--pan);text-align:left;padding:10px 16px;font-weight:700;line-height:1.25;border-radius:18px;border:2px solid transparent;min-height:58px}
+.ops button:hover:enabled{border-color:var(--blue)}.ops small{display:block;font-weight:400;font-size:14px;color:var(--mut)}
+.ops button:disabled{opacity:1}.ops .bad{background:#3a262c;color:var(--rose);text-decoration:line-through}.ops .good{background:var(--blue);color:var(--bink)}.ops .bad small{color:var(--rose)}.ops .good small{color:var(--bink)}
+.end{margin:auto;text-align:center;width:100%;background:var(--pan);border-radius:26px;padding:28px 22px}.end b{display:block;font-size:56px;line-height:1.05;font-weight:800;color:var(--blue)}.end ul{text-align:left;max-height:34vh;overflow:auto;padding-left:20px}
+</style>
+<section id="v-q" hidden><div class="st" id="q-st" aria-live="polite"></div><div class="pb" id="q-bar"><i id="q-in"></i></div>
+<div class="q" id="q-wrap"><div class="box" id="q-img"></div><div id="q-hv"></div></div><div class="ops" id="ops"></div>
+<div class="end" id="q-end" hidden></div>
+<div class="bar"><button id="q-new">Začít znovu</button><button id="q-n" class="hot" disabled>Další obrázek</button></div></section>
+<p class="st" id="none" hidden></p>
+</main>
+
+<style>
+nav{display:flex;gap:6px;margin:0 16px 14px;background:var(--pan);border-radius:24px;padding:6px;flex:none}
+nav button{flex:1;background:none;color:var(--mut);border-radius:18px;padding:7px 4px;font-size:14px;display:grid;justify-items:center;gap:2px}
+nav button[aria-current=true]{background:var(--blue);color:var(--bink)}
+</style>
+<nav aria-label="Režim"><button id="m-k"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 4h10a2 2 0 0 1 2 2v10M4 10a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/></svg>Kartičky</button><button id="m-b"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 6c-2-1.500-5-2-8-2v14c3 0 6 .5 8 2 2-1.500 5-2 8-2V4c-3 0-6 .5-8 2zM12 6v14"/></svg>Brožurka</button><button id="m-q"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 9a3 3 0 1 1 4.500 2.600c-1 .6-1.500 1.200-1.500 2.400M12 17.500v.01M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z"/></svg>Kvíz</button></nav></div>
+
+<style>
+dialog{border:0;border-radius:26px;padding:24px;width:min(560px,92vw);background:var(--pan);color:var(--ink)}dialog::backdrop{background:#07090ccc}
+#sheet{margin:auto auto 14px}dialog h2{margin:0 0 16px;font-size:22px}
+dialog label{display:block;margin-bottom:14px;font-weight:600}dialog input,dialog select{display:block;width:100%;margin-top:6px;border:1px solid var(--line);background:var(--bg);padding:0 14px;font-size:16px;font-weight:400}
+dialog .bar{flex-wrap:wrap}
+#zoom{width:96vw;max-width:none;height:94vh;max-height:none;padding:8px}#zoom img{width:100%;height:100%;object-fit:contain;cursor:zoom-out}
+</style>
+<dialog id="sheet" aria-label="Filtr"><h2>Filtr a hledání</h2><label>Hledat<input id="f-t" type="search" placeholder="Název nebo autor"></label><label>Období<select id="f-o"></select></label><label>Druh díla<select id="f-k"></select></label>
+<div class="bar"><button id="f-clear">Zrušit filtry</button><form method="dialog" style="flex:1;display:flex"><button class="hot" style="flex:1">Zobrazit</button></form></div><p style="margin:16px 0 0"><button id="k-reset" style="width:100%;background:none;color:var(--rose)">Vynulovat, co umím</button></p></dialog>
+<dialog id="zoom" aria-label="Zvětšený obrázek"></dialog>
+<dialog id="ed" aria-label="Upravit popisek"><form method="dialog"><h2>Upravit popisek</h2><label>Název<input id="e-n" autocomplete="off"></label><label>Autor<input id="e-a" autocomplete="off"></label><label>Rok<input id="e-r" autocomplete="off"></label><div class="bar"><button id="e-ok" value="ok" class="hot">Uložit</button><button id="e-orig" value="orig">Vrátit původní</button><button value="">Zrušit</button></div></form></dialog>
+
+<script src="cards.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const DRUHY={M:'Malba',G:'Grafika, kresba, plakát',A:'Architektura',S:'Socha a objekt',U:'Užité umění',F:'Fotografie'};
+const KEY='dejiny-umeni-1', S={m:'k',o:'',k:'',t:'',only:false,know:{},edit:{},kord:null,ki:0,bi:0,quiz:null,quizF:null,star:{},fav:false};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const Q=()=>S.fav?'quizF':'quiz';
+const HV='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 16.9l-5.4 3 1.1-6.1L3.2 9.6l6.1-.8z"/></svg>';
+const hv=id=>`<button class="hv" data-hv="${id}" aria-pressed="${!!S.star[id]}" aria-label="Označit hvězdičkou">${HV}</button>`;
+const byId=Object.fromEntries(KARTY.map(c=>[c.id,c]));
+const get=id=>({...byId[id],...S.edit[id]});
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const src=i=>`img/${i}.jpg`, by=c=>[c.a,c.r].filter(Boolean).map(esc).join(', ');
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const pool=()=>KARTY.map(c=>get(c.id)).filter(c=>(!S.fav||S.star[c.id])&&(S.o===''||c.o==S.o)&&(!S.k||c.k===S.k)&&(!S.t||norm(c.n+' '+c.a).includes(norm(S.t)))).map(c=>c.id);
+
+$('f-o').innerHTML='<option value="">Všechna období</option>'+ODDILY.map((o,i)=>`<option value="${i}">${esc(o)}</option>`).join('');
+$('f-k').innerHTML='<option value="">Všechny druhy</option>'+Object.entries(DRUHY).map(([k,v])=>`<option value="${k}">${v}</option>`).join('');
+$('f-o').value=S.o;$('f-k').value=S.k;$('f-t').value=S.t;
+
+// ---- kartičky
+let pic=0,list=[];
+function kList(){const p=new Set(pool());let a=[...new Set([...(S.kord||[]),...KARTY.map(c=>c.id)])].filter(i=>p.has(i));if(S.only)a=a.filter(i=>!S.know[i]);return a}
+function kDraw(){
+  list=kList();const all=pool(),done=all.filter(i=>S.know[i]).length;
+  $('k-only').setAttribute('aria-pressed',S.only);
+  const in_=$('in');in_.style.transition='none';in_.classList.remove('z');void in_.offsetWidth;in_.style.transition='';
+  for(const b of ['k-p','k-n','k-no','k-yes'])$(b).disabled=!list.length;
+  if(!list.length){$('front').innerHTML='';$('back').innerHTML='';$('k-more').hidden=true;$('k-hv').innerHTML='';$('k-bar').style.width=all.length?'100%':'0';$('k-st').textContent=all.length?`Hotovo, umíš všech ${all.length}.`:'';save();return}
+  S.ki=(S.ki%list.length+list.length)%list.length;const c=get(list[S.ki]);pic=0;
+  kPic(c);
+  $('back').innerHTML=`<dl><dt>Název</dt><dd class="big">${esc(c.n)}</dd><dt>Autor</dt><dd>${esc(c.a)}</dd><dt>Rok</dt><dd>${esc(c.r)}</dd></dl>`;
+  $('k-hv').innerHTML=hv(c.id);$('k-bar').style.width=100*done/all.length+'%';
+  $('k-st').innerHTML=`<span>${S.ki+1} z ${list.length}</span><span>${S.know[c.id]?'Tuto umíš, celkem':'Umíš'} ${done} z ${all.length}</span>`;
+  new Image().src=src(get(list[(S.ki+1)%list.length]).img[0]);save();
+}
+function kPic(c){$('front').innerHTML=`<img src="${src(c.img[pic])}" alt="Dílo k určení" draggable="false">`;$('k-more').hidden=c.img.length<2;$('k-more').textContent=`Snímek ${pic+1}/${c.img.length}`}
+const flip=()=>$('in').classList.toggle('z');
+let sx=null,sy=0,swiped=false;
+$('in').onpointerdown=e=>{sx=e.clientX;sy=e.clientY;swiped=false};
+$('in').onpointerup=e=>{if(sx===null)return;const dx=e.clientX-sx;if(Math.abs(dx)>50&&Math.abs(dx)>1.5*Math.abs(e.clientY-sy)&&list.length){swiped=true;kGo(dx<0?1:-1)}sx=null};
+$('in').onpointercancel=()=>sx=null;
+$('in').onclick=()=>{if(swiped){swiped=false;return}flip()};
+$('k-more').onclick=()=>{const c=get(list[S.ki]);pic=(pic+1)%c.img.length;$('in').classList.remove('z');kPic(c)};
+const kGo=d=>{const c=list[S.ki];if(d>0&&!kList().includes(c))d--;S.ki+=d;kDraw()};
+$('k-p').onclick=()=>kGo(-1);$('k-n').onclick=()=>kGo(1);
+$('k-yes').onclick=()=>{S.know[list[S.ki]]=1;kGo(1)};
+$('k-no').onclick=()=>{delete S.know[list[S.ki]];kGo(1)};
+$('k-mix').onclick=()=>{S.kord=mix(KARTY.map(c=>c.id));S.ki=0;kDraw()};
+$('k-only').onclick=()=>{S.only=!S.only;S.ki=0;kDraw();uiTop()};
+$('k-reset').onclick=()=>{S.know={};S.kord=null;S.only=false;S.ki=0;$('sheet').close();show()};
+
+// ---- brožurka
+let bl=[];
+const page=id=>{const c=get(id);return `<div class="pic">${hv(id)}<img loading="lazy" src="${src(c.img[0])}" data-i="0" alt="${esc(c.n)}">${c.img.length>1?`<button class="more" data-more>Snímek 1/${c.img.length}</button>`:''}</div><div class="txt"><h2>${esc(c.n)}</h2>${by(c)?`<p class="who">${by(c)}</p>`:''}${c.p?`<p>${esc(c.p)}</p>`:''}${c.x?`<p class="warn">Mimo zápisky: ${esc(c.x)}</p>`:''}<p class="src">${esc(ODDILY[c.o])}, ${DRUHY[c.k].toLowerCase()}, strana ${c.s} v PDF</p><button data-ed>Upravit popisek</button></div>`};
+function bDraw(){
+  bl=pool();$('book').innerHTML=bl.map(id=>`<article class="pg" data-id="${id}">${page(id)}</article>`).join('');
+  $('b-r').max=Math.max(1,bl.length);S.bi=Math.min(S.bi,Math.max(0,bl.length-1));bPos();bTo(S.bi,true);
+}
+const step=()=>$('book').clientWidth+12;
+const bPos=()=>{$('b-r').value=S.bi+1;$('b-st').textContent=bl.length?`${S.bi+1} z ${bl.length}`:'';$('b-p').disabled=S.bi<1;$('b-n').disabled=S.bi>=bl.length-1;save()};
+const bTo=(i,now)=>{i=Math.max(0,Math.min(bl.length-1,i));$('book').scrollTo({left:i*step(),behavior:now||Math.abs(i-S.bi)>1?'instant':'smooth'});S.bi=Math.max(0,i);bPos()};
+let tm;$('book').onscroll=()=>{clearTimeout(tm);tm=setTimeout(()=>{if(S.m!=='b')return;S.bi=Math.max(0,Math.min(bl.length-1,Math.round($('book').scrollLeft/step())));bPos()},140)};
+new ResizeObserver(()=>{if(S.m==='b')$('book').scrollTo({left:S.bi*step(),behavior:'instant'})}).observe($('book'));
+$('b-p').onclick=()=>bTo(S.bi-1);$('b-n').onclick=()=>bTo(S.bi+1);$('b-r').oninput=e=>bTo(+e.target.value-1,true);
+let eid;
+$('book').onclick=e=>{const a=e.target.closest('article');if(!a)return;const c=get(a.dataset.id),im=a.querySelector('img');
+  if(e.target.matches('[data-more]')){const n=(+im.dataset.i+1)%c.img.length;im.dataset.i=n;im.src=src(c.img[n]);e.target.textContent=`Snímek ${n+1}/${c.img.length}`}
+  else if(e.target.matches('[data-ed]')){eid=c.id;$('e-n').value=c.n;$('e-a').value=c.a;$('e-r').value=c.r;$('ed').returnValue='';$('ed').showModal()}
+  else if(e.target===im)zoom(im.src)};
+$('ed').onclose=()=>{const v=$('ed').returnValue;if(!v)return;if(v==='orig')delete S.edit[eid];else S.edit[eid]={n:$('e-n').value.trim()||byId[eid].n,a:$('e-a').value.trim(),r:$('e-r').value.trim()};
+  save();const a=document.querySelector(`article[data-id="${eid}"]`);if(a)a.innerHTML=page(eid)};
+const zoom=s=>{$('zoom').innerHTML=`<img src="${esc(s)}" alt="">`;$('zoom').showModal()};$('zoom').onclick=()=>$('zoom').close();
+
+// ---- kvíz
+function options(id){const c=get(id),o=KARTY.filter(x=>x.id!==id).map(x=>get(x.id)).filter(x=>x.n!==c.n);
+  const near=mix(o.filter(x=>x.k===c.k&&x.o===c.o)),same=mix(o.filter(x=>x.k===c.k&&x.o!==c.o)),rest=mix(o.filter(x=>x.k!==c.k));
+  return mix([id,...[...near,...same,...rest].slice(0,2).map(x=>x.id)])}
+function qStart(ids){const ord=mix(ids||pool());S[Q()]=ord.length?{ord,i:0,ok:0,err:[],bad:[],hit:false,ops:options(ord[0]),im:0}:null;if(S[Q()])qPic();qDraw()}
+const qPic=()=>{const q=S[Q()];q.im=Math.floor(Math.random()*byId[q.ord[q.i]].img.length)};
+function qDraw(){
+  const q=S[Q()],end=q&&q.i>=q.ord.length;save();
+  for(const i of ['q-img','ops','q-n','q-st','q-bar'])$(i).hidden=!q||end;$('q-end').hidden=!end;$('q-wrap').hidden=!q||end;$('q-new').hidden=!q;
+  if(!q)return;
+  if(end){const n=q.ord.length;$('q-end').innerHTML=`<b>${q.ok} z ${n}</b><p>napoprvé správně</p>${q.err.length?`<ul>${q.err.map(i=>{const c=get(i);return `<li>${esc(c.n)}${by(c)?' – '+by(c):''}</li>`}).join('')}</ul><button class="hot" id="q-err">Zopakovat chyby</button>`:''}`;
+    if($('q-err'))$('q-err').onclick=()=>qStart(q.err);return}
+  const id=q.ord[q.i],s=src(byId[id].img[q.im]);
+  if($('q-img').dataset.s!==s){$('q-img').dataset.s=s;$('q-img').innerHTML=`<img src="${s}" alt="Které dílo je na obrázku?">`}
+  $('q-hv').innerHTML=hv(id);$('q-in').style.width=100*(q.i+(q.hit?1:0))/q.ord.length+'%';
+  $('ops').innerHTML=q.ops.map(o=>{const c=get(o),b=q.bad.includes(o),g=q.hit&&o===id;return `<button data-o="${o}" ${b||q.hit?'disabled':''} class="${b?'bad':g?'good':''}">${esc(c.n)}<small>${by(c)}</small></button>`}).join('');
+  $('q-n').disabled=!q.hit;$('q-n').textContent=q.i+1<q.ord.length?'Další obrázek':'Zobrazit výsledek';
+  $('q-st').innerHTML=`<span>${q.i+1} z ${q.ord.length}</span><span>${q.hit?'Správně':q.bad.length?'To není ono, zkus to znovu':'Co je na obrázku?'}</span><span>Napoprvé ${q.ok}</span>`;
+}
+$('ops').onclick=e=>{const b=e.target.closest('button'),q=S[Q()];if(!b||q.hit)return;const id=q.ord[q.i];
+  if(b.dataset.o===id){q.hit=true;if(!q.bad.length)q.ok++;qDraw();$('q-n').focus({preventScroll:true})}else{q.bad.push(b.dataset.o);if(!q.err.includes(id))q.err.push(id);qDraw()}};
+$('q-n').onclick=()=>{const q=S[Q()];if(!q.hit)return;q.i++;q.hit=false;q.bad=[];if(q.i<q.ord.length){q.ops=options(q.ord[q.i]);qPic()}qDraw()};
+$('q-new').onclick=()=>qStart();$('q-img').onclick=e=>{if(e.target.tagName==='IMG')zoom(e.target.src)};
+
+// ---- režimy, filtry, klávesy
+function uiTop(){const n=Object.keys(S.star).filter(i=>byId[i]).length;$('all').setAttribute('aria-pressed',!S.fav);$('fav').setAttribute('aria-pressed',S.fav);$('fav-n').textContent=n;
+  const f=(S.o!=='')+!!S.k+!!S.t+(S.only&&S.m==='k');$('f-open').classList.toggle('on',f>0);$('f-n').textContent=f||''}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-hv]');if(!b)return;const id=b.dataset.hv;
+  if(S.star[id])delete S.star[id];else S.star[id]=1;
+  for(const x of document.querySelectorAll(`[data-hv="${id}"]`))x.setAttribute('aria-pressed',!!S.star[id]);
+  if(!(S.fav&&S.m==='q'))S.quizF=null;uiTop();save()});
+const setFav=v=>{if(S.fav===v)return;S.fav=v;S.ki=S.bi=0;show()};
+$('all').onclick=()=>setFav(false);$('fav').onclick=()=>setFav(true);
+$('f-open').onclick=()=>$('sheet').showModal();$('sheet').onclick=e=>{if(e.target===$('sheet'))$('sheet').close()};
+$('f-clear').onclick=()=>{$('f-o').value=$('f-k').value=$('f-t').value='';S.only=false;filt()};
+function show(){for(const m of 'kbq'){$('v-'+m).hidden=S.m!==m;$('m-'+m).setAttribute('aria-current',S.m===m)}
+  const none=!pool().length&&!(S.m==='q'&&S[Q()]);$('none').hidden=!none;
+  $('none').textContent=S.fav&&!Object.keys(S.star).length?'Zatím nemáš žádné dílo s hvězdičkou. Přidáš ho klepnutím na hvězdičku u obrázku.':'Tomuto výběru neodpovídá žádné dílo. Zkus změnit filtr.';uiTop();if(none)$('v-'+S.m).hidden=true;
+  if(S.m==='k')kDraw();if(S.m==='b')bDraw();if(S.m==='q')S[Q()]?qDraw():qStart();save()}
+for(const m of 'kbq')$('m-'+m).onclick=()=>{S.m=m;show()};
+function filt(){S.o=$('f-o').value;S.k=$('f-k').value;S.t=$('f-t').value.trim();S.ki=S.bi=0;S.quiz=S.quizF=null;show()}
+$('f-o').onchange=$('f-k').onchange=$('f-t').oninput=filt;
+addEventListener('keydown',e=>{if(e.target.matches('input,select')||document.querySelector('dialog[open]')||e.ctrlKey||e.metaKey||e.altKey)return;
+  const d={ArrowLeft:-1,ArrowRight:1}[e.key];
+  if(S.m==='k'){if(d&&list.length)kGo(d);else if(e.key===' '||(e.key==='Enter'&&e.target===$('in'))){if(e.target.tagName==='BUTTON')return;e.preventDefault();flip()}}
+  else if(S.m==='b'&&d){e.preventDefault();bTo(S.bi+d)}
+  else if(S.m==='q'&&'123'.includes(e.key)){const b=$('ops').children[e.key-1];if(b&&!b.disabled)b.click()}});
+addEventListener('claude:export',e=>e.detail.setRows('#book',KARTY.map(x=>{const c=get(x.id);return {'Název':c.n,'Autor':c.a,'Rok':c.r,'Poznámka':c.p,'Umím':S.know[c.id]?'ano':'','Hvězdička':S.star[c.id]?'ano':''}})));
+for(const k of ['quiz','quizF'])if(S[k]&&S[k].ord.some(i=>!byId[i]))S[k]=null;
+show();
+}
+</script><script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})</script></body></html>
